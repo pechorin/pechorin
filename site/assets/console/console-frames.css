@@ -27,6 +27,8 @@
   --flight-front: #a3d8b2;
   --flight-near: #d2eab5;
   --flight-glint: #a5ddba;
+  --flight-blue: #79b4ff;
+  --flight-gold: #f5c46b;
   --horizon-grid: #6ea87c75;
 
   --card-start: #1c322357;
@@ -64,6 +66,7 @@
   --life-inside: #86ad92;
   --life-outside: #69a8ff;
   --life-contact: #f4ce69;
+  --life-footer-contact: #ffb347;
   --life-header: var(--mint);
   --life-header-cool: var(--life-outside);
 
@@ -189,6 +192,13 @@ a:hover { color: var(--link-hover); }
   box-shadow: var(--stars);
 }
 .flight-track::after { left: 100%; }
+.passing-star {
+  position: absolute;
+  left: min(65%, 65vw);
+  width: var(--star-width);
+  height: var(--star-height);
+  border-radius: 50%;
+}
 .flight-grid > :nth-child(1) {
   color: var(--flight-far);
   --star-width: 1.45px;
@@ -270,6 +280,7 @@ a:hover { color: var(--link-hover); }
   .rail-pulse::before { animation: console-project-pulse var(--pulse-period) linear infinite; }
   @keyframes console-project-pulse { to { transform: translateY(calc(-1 * var(--pulse-step))); } }
   .flight-track { animation: console-flight var(--travel) linear infinite; }
+  .passing-star { left: min(100%, 100vw); }
   @keyframes console-flight { to { transform: translate3d(-100%, 0, 0); } }
   .horizon-grid { animation: console-horizon 1.6s linear infinite; }
   @keyframes console-horizon { from { --horizon-phase: 0; } to { --horizon-phase: 1; } }
@@ -436,6 +447,7 @@ body {
   display: flex;
   align-items: center;
   flex: none;
+  max-width: 100%;
   margin-inline-start: auto;
   font: .78rem/1.35 var(--mono);
 }
@@ -637,7 +649,7 @@ a.project-row .project-name > span:hover::before, a.project-row .project-name > 
   .life-generate { width: 44px; height: 44px; }
   .console-projects .project-list { grid-template-columns: minmax(0, 1fr); }
   .project-promoted > .project-row { min-block-size: 20rem; row-gap: 15px; padding-bottom: 20px; }
-  .frame .console-hero { grid-template-areas: "title title" "photo bio" "actions actions"; }
+  .frame.console-hero { grid-template-areas: "title title" "photo bio" "actions actions"; }
   .console-hero .console-photo { width: 52px; }
   .console-hero .console-copy { display: contents; }
   .console-copy .intro { grid-area: bio; }

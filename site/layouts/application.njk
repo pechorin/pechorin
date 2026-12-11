@@ -44,7 +44,7 @@
       {% if isHome %}<button type="button" class="life-generate" aria-label="Запустить новую колонию" aria-describedby="life-status" hidden><span class="cell-orbit" aria-hidden="true"></span></button>
       <output id="life-status"></output>{% endif %}
     </header>
-    <main id="main-content" class="frame{% if not isHome %} reading{% endif %}" tabindex="-1">
+    <main id="main-content"{% if not isHome %} class="frame reading"{% endif %} tabindex="-1">
       {{ content | safe }}
     </main>
   </body>

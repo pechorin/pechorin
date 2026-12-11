@@ -2,7 +2,10 @@
 <span class="palette-chips" aria-hidden="true">{% for key, label in colors %}{% if loop.index <= 3 %}<i style="background:var(--{{ key }})"></i>{% endif %}{% endfor %}</span>
 {%- endmacro %}
 <div class="life-tools" role="group" aria-label="Цветовая тема" hidden>
-  {% for key, name in {green:'Фосфор', ice:'Лёд', amber:'Янтарь', amethyst:'Аметист', coral:'Коралл'} %}
+  {% for key, name in {
+    green:'Фосфор', ice:'Лёд', amber:'Янтарь', amethyst:'Аметист', coral:'Коралл',
+    turquoise:'Бирюза', raspberry:'Малина', graphite:'Графит'
+  } %}
   <button class="theme-dot" type="button" data-theme="{{ key }}" aria-label="Тема «{{ name }}»" title="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>
   {% endfor %}
   <button class="theme-dot palette-toggle" type="button" aria-controls="site-palette" aria-expanded="false" aria-label="Редактор темы" title="Редактор темы"></button>

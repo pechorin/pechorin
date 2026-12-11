@@ -1,7 +1,9 @@
 {% macro stars(surface, seed) -%}
 <span class="flight-grid {{ surface }}-stars" aria-hidden="true">
   {%- for shadows in surface | starLayers(seed) %}
-  <span><i class="flight-track" style="--stars:{{ shadows }}"></i></span>
+  <span><i class="flight-track" style="--stars:{{ shadows }}">
+    {%- if surface == 'hero' and loop.last %}<span class="passing-star" hidden></span>{% endif -%}
+  </i></span>
   {%- endfor %}
 </span>
 {%- endmacro %}

@@ -6,7 +6,8 @@
 
   const titleCanvas = document.querySelector(".title-life");
   const titleCtx = titleCanvas?.getContext("2d");
-  const cards = Array.from(document.querySelectorAll(".life-field .project-row"));
+  const surfaces = document.querySelectorAll(".life-field .project-row, .footer-life");
+  const footer = document.querySelector(".footer-life");
   const rail = document.querySelector(".project-rail");
   const pulse = rail?.querySelector(".rail-pulse");
   const junctions = Array.from(document.querySelectorAll(".life-field .rail-junction"));
@@ -36,15 +37,19 @@
   const paintInterval = 1000 / 30;
   const stillLifeGenerations = 4;
   const trailOpacity = 0.85;
+  const flashDuration = 520;
+  const flashes = [];
+  const flashSprites = new Map();
   const bondDirections = [
     [1, 0],
     [0, 1],
     [1, 1],
     [-1, 1],
   ];
-  // Cell flags track seeded colony ancestry and blue–green contact independently.
+  // Overlaps last only until all contacts in the same input batch are resolved.
   const colonyFlag = 1,
-    contactFlag = 2;
+    contactFlag = 2,
+    overlapFlag = 4;
   // These connected Conway seeds spread east for a few generations, then die out or settle.
   const railSeeds = [
     ["##...", "##.#.", ".#.##", ".###."],
@@ -74,7 +79,7 @@
   function readCellColors() {
     const styles = getComputedStyle(document.documentElement);
     const colors = {};
-    for (const role of ["inside", "outside", "contact", "header", "header-cool"]) {
+    for (const role of ["inside", "outside", "contact", "footer-contact", "header", "header-cool"]) {
       colors[role] = styles.getPropertyValue(`--life-${role}`).trim();
     }
     return colors;
@@ -82,6 +87,7 @@
   let palette = readCellColors();
   document.addEventListener("console-cell-colors-change", () => {
     palette = readCellColors();
+    flashSprites.clear();
     if (board) {
       if (dirty) markContacts(live);
       if (dirty || viewportDirty) prepareLayers();
@@ -110,7 +116,11 @@
         row = Math.floor(id / from.stride) + dy;
       if (col < 1 || col > to.columns || row < 1 || row > to.rows) continue;
       const dest = row * to.stride + col;
-      if (to.cardIds && !(flags & colonyFlag) && (!to.cardIds[dest] || to.cardIds[dest] !== from.cardIds[id]))
+      if (
+        to.surfaceIds &&
+        !(flags & colonyFlag) &&
+        (!to.surfaceIds[dest] || to.surfaceIds[dest] !== from.surfaceIds[id])
+      )
         continue;
       kept.set(dest, flags);
     }
@@ -124,36 +134,41 @@
       rows = Math.ceil(box.height / pitch);
     const grid = board?.columns === columns && board.rows === rows ? board : makeGrid(columns, rows);
     const { stride } = grid;
-    const cardIds = new Uint16Array(stride * (rows + 2)),
+    const surfaceIds = new Uint16Array(stride * (rows + 2)),
       tiles = new Map();
     const cardMask = new Path2D(),
+      footerMask = new Path2D(),
       outsideMask = new Path2D();
     outsideMask.rect(0, 0, box.width, box.height);
-    cards.forEach((card, index) => {
-      const r = card.getBoundingClientRect();
-      const left = r.left + card.clientLeft - box.left,
-        right = r.right - card.clientLeft - box.left;
-      const top = r.top + card.clientTop - box.top,
-        bottom = r.bottom - card.clientTop - box.top;
-      cardMask.rect(left, top, right - left, bottom - top);
+    surfaces.forEach((surface, index) => {
+      const r = surface.getBoundingClientRect();
+      const left = r.left + surface.clientLeft - box.left,
+        right = r.right - surface.clientLeft - box.left;
+      const top = r.top + surface.clientTop - box.top,
+        bottom = r.bottom - surface.clientTop - box.top;
+      const mask = surface === footer ? footerMask : cardMask;
+      mask.rect(left, top, right - left, bottom - top);
       outsideMask.rect(left, top, right - left, bottom - top);
       const start = Math.ceil(left / pitch - 0.5) + 1,
         end = Math.ceil(right / pitch - 0.5) + 1;
       for (let y = Math.ceil(top / pitch - 0.5); y < Math.ceil(bottom / pitch - 0.5); y++) {
         const row = (y + 1) * stride;
-        cardIds.fill(index + 1, row + start, row + end);
+        surfaceIds.fill(index + 1, row + start, row + end);
       }
-      tiles.set(card, { id: index + 1, left, top, right, bottom });
+      tiles.set(surface, { id: index + 1, left, top, right, bottom });
     });
     const fitted = {
       ...grid,
       tiles,
-      cardIds,
+      surfaceIds,
+      footerId: tiles.get(footer)?.id,
+      footerMask,
       left: box.left + scrollX,
       top: box.top + scrollY,
       zones: [
-        { mask: cardMask, role: "inside", opacity: 0.43 },
-        { mask: outsideMask, role: "outside", opacity: 0.78 },
+        { mask: cardMask, trail: "inside", colony: "inside", contact: "contact", opacity: 0.43 },
+        { mask: footerMask, trail: "inside", colony: "outside", contact: "footer-contact", opacity: 0.72 },
+        { mask: outsideMask, trail: null, colony: "outside", contact: "contact", opacity: 0.78 },
       ],
     };
     if (board) {
@@ -184,20 +199,20 @@
     schedule();
   }
 
-  function cellAt(x, y, cardId = 0) {
+  function cellAt(x, y, surfaceId = 0) {
     const col = Math.floor(x / pitch),
       row = Math.floor(y / pitch);
     if (col < 0 || col >= board.columns || row < 0 || row >= board.rows) return;
     const id = (row + 1) * board.stride + col + 1;
-    if (board.cardIds[id] === cardId) return { col, row };
+    if (board.surfaceIds[id] === surfaceId) return { col, row };
 
-    // At a card edge, pick just one center on the same side as the pointer.
+    // At a surface edge, pick just one center on the same side as the pointer.
     let nearest,
       nearestDistance = Infinity;
     for (let py = Math.max(0, row - 1); py <= Math.min(row + 1, board.rows - 1); py++) {
       for (let px = Math.max(0, col - 1); px <= Math.min(col + 1, board.columns - 1); px++) {
         const neighbor = (py + 1) * board.stride + px + 1;
-        if (board.cardIds[neighbor] !== cardId) continue;
+        if (board.surfaceIds[neighbor] !== surfaceId) continue;
         const distance = ((px + 0.5) * pitch - x) ** 2 + ((py + 0.5) * pitch - y) ** 2;
         if (distance < nearestDistance) {
           nearestDistance = distance;
@@ -206,6 +221,20 @@
       }
     }
     return nearest;
+  }
+
+  function seedCell(id, source, visible) {
+    const before = live.get(id);
+    const flags = (before ?? 0) | source;
+    const collision =
+      board.surfaceIds[id] === board.footerId &&
+      before !== undefined &&
+      (before & contactFlag ? source === 0 : (before & colonyFlag) !== source);
+    const seeded = collision ? flags | overlapFlag : flags;
+    if (before === seeded && (!visible || previous.has(id))) return;
+    live.set(id, seeded);
+    if (visible) previous.set(id, flags & ~overlapFlag);
+    dirty = true;
   }
 
   function plant(cell, start) {
@@ -217,16 +246,16 @@
       const col = start.col + Math.round((dx * i) / steps);
       const row = start.row + Math.round((dy * i) / steps);
       const id = (row + 1) * board.stride + col + 1;
-      if (live.has(id) && previous.has(id)) continue;
-      const flags = live.get(id) ?? 0;
-      live.set(id, flags);
-      previous.set(id, flags);
-      dirty = true;
+      seedCell(id, 0, true);
     }
   }
 
   function trace(event) {
-    if (event.pointerType === "touch" || reducedMotion.matches || event.target.closest?.("a .project-name")) {
+    if (
+      event.pointerType === "touch" ||
+      reducedMotion.matches ||
+      event.target.closest?.("a .project-name, .footer-life a")
+    ) {
       lastPoint = null;
       return;
     }
@@ -242,29 +271,64 @@
         lastPoint = null;
         continue;
       }
-      const start =
-        lastPoint?.cardId === tile.id && lastPoint.pointerId === event.pointerId ? lastPoint : cell;
-      plant(cell, start);
-      lastPoint = { ...cell, cardId: tile.id, pointerId: event.pointerId };
+      const continuing = lastPoint?.surfaceId === tile.id && lastPoint.pointerId === event.pointerId;
+      if (
+        tile.id === board.footerId &&
+        continuing &&
+        cell.col === lastPoint.col &&
+        cell.row === lastPoint.row
+      )
+        continue;
+      plant(cell, continuing ? lastPoint : cell);
+      lastPoint = { ...cell, surfaceId: tile.id, pointerId: event.pointerId };
     }
     schedule();
   }
 
+  function isBlue(id, flags) {
+    const surface = board.surfaceIds[id];
+    return !surface || (surface === board.footerId && (flags & colonyFlag) !== 0);
+  }
+
+  function markContact(population, id, result) {
+    const ancestry = population.get(id) & colonyFlag;
+    population.set(id, result === colonyFlag ? colonyFlag : ancestry | contactFlag);
+    if (board.surfaceIds[id] !== board.footerId) return;
+    const x = ((id % board.stride) - 0.5) * pitch;
+    const y = (Math.floor(id / board.stride) - 0.5) * pitch;
+    if (x >= viewport.left && x <= viewport.right && y >= viewport.top && y <= viewport.bottom) {
+      const prior = flashes.findIndex((flash) => flash.x === x && flash.y === y);
+      if (prior >= 0) flashes.splice(prior, 1);
+      else if (flashes.length >= 32) flashes.shift();
+      const role = result === colonyFlag ? "outside" : "footer-contact";
+      flashes.push({ x, y, role, start: performance.now() });
+    }
+  }
+
   function markContacts(population) {
-    const touching = new Set();
+    const touching = new Map();
     for (const [id, flags] of population) {
-      if (flags & contactFlag || !board.cardIds[id]) continue;
+      if (flags & overlapFlag) touching.set(id, flags & contactFlag ? colonyFlag : contactFlag);
+      if (flags & contactFlag || isBlue(id, flags)) continue;
+      const inFooter = board.surfaceIds[id] === board.footerId;
+      let result = 0;
       for (const offset of board.neighbors) {
         const neighbor = id + offset;
         const other = population.get(neighbor);
-        if (!board.cardIds[neighbor] && other !== undefined && !(other & contactFlag)) {
-          touching.add(id);
-          touching.add(neighbor);
+        if (other === undefined) continue;
+        if (other & contactFlag) {
+          if (!inFooter || board.surfaceIds[neighbor] !== board.footerId) continue;
+          touching.set(neighbor, colonyFlag);
+          result = colonyFlag;
+        } else if (isBlue(neighbor, other)) {
+          touching.set(neighbor, contactFlag);
+          // A green cell touching both colors turns blue.
+          result ||= contactFlag;
         }
       }
+      if (result) touching.set(id, result);
     }
-    // Apply all contacts together so every participant in the same meeting changes color.
-    for (const id of touching) population.set(id, population.get(id) | contactFlag);
+    for (const [id, result] of touching) markContact(population, id, result);
   }
 
   function removeStillLifes(grid, current, next) {
@@ -303,11 +367,11 @@
     const next = new Map(),
       colonyParent = 16; // Low four bits hold the neighbor count.
     for (const [id, flags] of current) {
-      const colony = grid.cardIds && flags & colonyFlag;
-      const trailCard = colony ? 0 : grid.cardIds?.[id];
+      const colony = grid.surfaceIds && flags & colonyFlag;
+      const trailSurface = colony ? 0 : grid.surfaceIds?.[id];
       for (const offset of grid.neighbors) {
         const neighbor = id + offset;
-        if (trailCard && grid.cardIds[neighbor] !== trailCard) continue;
+        if (trailSurface && grid.surfaceIds[neighbor] !== trailSurface) continue;
         const value = counts[neighbor];
         if (!value) touched.push(neighbor);
         counts[neighbor] = (value + 1) | (colony ? colonyParent : 0);
@@ -350,8 +414,11 @@
       const x = (col + 0.5) * pitch,
         y = (row + 0.5) * pitch;
       if (x < viewport.left || x > viewport.right || y < viewport.top || y > viewport.bottom) return;
+      const surface = board.surfaceIds[id];
       const key =
-        board.cardIds[id] || -1 - Math.floor(row / blockSize) * blocksAcross - Math.floor(col / blockSize);
+        surface && surface !== board.footerId
+          ? surface
+          : -1 - Math.floor(row / blockSize) * blocksAcross - Math.floor(col / blockSize);
       let patch = blocks.get(key);
       if (!patch) {
         patch = { left: x, right: x, top: y, bottom: y };
@@ -387,7 +454,7 @@
     ]);
     const layers = groups.filter(Boolean);
     for (const zone of board.zones) {
-      zone.layers = zone.role === "inside" ? layers : layers.filter((layer) => layer.flags & colonyFlag);
+      zone.layers = zone.trail ? layers : layers.filter((layer) => layer.flags & colonyFlag);
     }
     tweenVisible = layers.some((layer) => layer.phase !== 0);
     viewportDirty = dirty = false;
@@ -405,9 +472,40 @@
     viewportDirty = true;
   }
 
-  function draw(progress) {
+  function flashSprite(role) {
+    let sprite = flashSprites.get(role);
+    if (!sprite) {
+      sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 32;
+      const brush = sprite.getContext("2d");
+      const glow = brush.createRadialGradient(16, 16, 0, 16, 16, 16);
+      glow.addColorStop(0, palette[role]);
+      glow.addColorStop(1, "transparent");
+      brush.fillStyle = glow;
+      brush.fillRect(0, 0, 32, 32);
+      flashSprites.set(role, sprite);
+    }
+    return sprite;
+  }
+
+  function drawFlashes(now) {
+    while (flashes.length && now - flashes[0].start >= flashDuration) flashes.shift();
+    ctx.save();
+    ctx.clip(board.footerMask);
+    for (const { x, y, role, start } of flashes) {
+      const age = Math.max(0, (now - start) / flashDuration);
+      const radius = 5 + 11 * age;
+      ctx.globalAlpha = 0.85 * (1 - age);
+      ctx.drawImage(flashSprite(role), x - radius, y - radius, 2 * radius, 2 * radius);
+      paintedAreas.push([x - radius - 2, y - radius - 2, 2 * radius + 4, 2 * radius + 4]);
+    }
+    ctx.restore();
+  }
+
+  function draw(progress, now = performance.now()) {
     for (const rect of paintedAreas) ctx.clearRect(...rect);
-    paintedAreas = clearAreas;
+    paintedAreas = flashes.length ? clearAreas.slice() : clearAreas;
+    if (flashes.length) drawFlashes(now);
     if (!clearAreas.length) return;
     const t = progress * progress * (3 - 2 * progress);
     const weights = [1, t, 1 - t];
@@ -418,7 +516,9 @@
       for (const layer of zone.layers) {
         const alpha = zone.opacity * layer.opacity * weights[layer.phase];
         if (!alpha) continue;
-        const color = palette[layer.flags & contactFlag ? "contact" : zone.role];
+        const role =
+          layer.flags & contactFlag ? zone.contact : layer.flags & colonyFlag ? zone.colony : zone.trail;
+        const color = palette[role];
         if (layer.bonds) {
           ctx.strokeStyle = color;
           ctx.globalAlpha = alpha * 0.62;
@@ -442,7 +542,7 @@
     }
     lastPaint = now;
     if (titlePlaying()) tickTitle(now);
-    if (!live.size && !previous.size) {
+    if (!live.size && !previous.size && !flashes.length) {
       lastTime = null;
       schedule();
       return;
@@ -459,19 +559,23 @@
     }
     const changed = dirty || viewportDirty;
     if (changed) prepareLayers();
-    if (changed || tweenVisible) draw(elapsed / generationMs);
+    if (changed || tweenVisible || flashes.length) draw(elapsed / generationMs, now);
     schedule();
   }
 
   function schedule() {
     const titleActive = titlePlaying();
-    if (document.hidden || reducedMotion.matches || !(live.size || previous.size || titleActive)) {
+    if (
+      document.hidden ||
+      reducedMotion.matches ||
+      !(live.size || previous.size || flashes.length || titleActive)
+    ) {
       cancelAnimationFrame(frame);
       clearTimeout(simTimer);
       frame = simTimer = 0;
       lastTime = lastPaint = null;
       if (titleBoard) titleBoard.lastTime = null;
-    } else if (titleActive || dirty || viewportDirty || tweenVisible || lastTime === null) {
+    } else if (titleActive || dirty || viewportDirty || tweenVisible || flashes.length || lastTime === null) {
       if (simTimer) clearTimeout(simTimer);
       simTimer = 0;
       if (!frame) frame = requestAnimationFrame(animate);
@@ -500,9 +604,7 @@
       for (let dx = 0; dx < row.length && origin.col + dx < board.columns; dx++) {
         if (row[dx] !== "#") continue;
         const id = (cy + 1) * board.stride + origin.col + dx + 1;
-        const flags = (live.get(id) ?? 0) | colonyFlag;
-        live.set(id, flags);
-        if (dx === 0) previous.set(id, flags);
+        seedCell(id, colonyFlag, dx === 0);
       }
     }
     dirty = true;
@@ -743,8 +845,8 @@
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     let state = seed;
     const { rows, columns, stride } = board;
-    const width = Math.min(14, Math.ceil(columns / 3));
-    const height = Math.min(10, rows);
+    const width = Math.min(20, Math.ceil(columns / 2));
+    const height = Math.min(14, rows);
     const threshold = 0.32 * 2 ** 32;
     for (let y = 0; y < height; y++) {
       const span = Math.ceil(width * Math.sqrt(1 - (y / height) ** 2));
@@ -752,9 +854,7 @@
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
         if (state >= threshold) continue;
         const id = (rows - y) * stride + columns - x;
-        const flags = (live.get(id) ?? 0) | colonyFlag;
-        live.set(id, flags);
-        previous.set(id, flags);
+        seedCell(id, colonyFlag, true);
       }
     }
     cornerStarted = dirty = true;
@@ -781,10 +881,10 @@
     }).observe(titleCanvas);
     fitTitle();
   }
-  for (const card of cards) {
-    card.addEventListener("pointermove", trace, { passive: true });
+  for (const surface of surfaces) {
+    surface.addEventListener("pointermove", trace, { passive: true });
     for (const event of ["pointerleave", "pointercancel"]) {
-      card.addEventListener(event, () => {
+      surface.addEventListener(event, () => {
         lastPoint = null;
       });
     }
@@ -803,7 +903,7 @@
     if (board) fit();
   });
   resize.observe(document.body);
-  for (const card of cards) resize.observe(card);
+  for (const surface of surfaces) resize.observe(surface);
   if (pulse) {
     resize.observe(rail);
     for (const junction of junctions) resize.observe(junction.parentElement);
@@ -828,6 +928,7 @@
       return;
     }
     dirty = false;
+    flashes.length = 0;
     live.clear();
     previous.clear();
     board = lastPoint = null;

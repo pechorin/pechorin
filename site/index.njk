@@ -4,7 +4,7 @@ isHome: true
 ---
 {% from 'console/ui.njk' import stars, profiles %}
 {% set profile = metadata.profile %}
-<div class="console-hero" id="readme">
+<div class="frame console-hero" id="readme">
   {{ stars('hero', 22) }}
   <span class="horizon-grid" style="--row-count:6" aria-hidden="true">
     {% for row in range(6) %}<i style="--row:{{ row }}"></i>{% endfor %}
@@ -27,19 +27,21 @@ isHome: true
 
 {% include 'projects.njk' %}
 
-<div class="console-lower">
-  {{ stars('footer', 'console-footer') }}
-  {% if metadata.jobs.enabled %}{% include 'jobs.njk' %}{% endif %}
-  <footer class="contact-footer" id="contact" aria-labelledby="contact-title">
-    <h2 id="contact-title">Контакты</h2>
-    <a class="email-link" href="mailto:{{ profile.email | escape }}">{{ profile.email | escape }}</a>
-    <nav class="contact-links" aria-label="Профили и резюме">{{ profiles(metadata.social) }}</nav>
-    {% include 'console/profile-symbols.svg' %}
-  </footer>
+<div class="footer-life">
+  <div class="frame console-lower">
+    {{ stars('footer', 'console-footer') }}
+    {% if metadata.jobs.enabled %}{% include 'jobs.njk' %}{% endif %}
+    <footer class="contact-footer" id="contact" aria-labelledby="contact-title">
+      <h2 id="contact-title">Контакты</h2>
+      <a class="email-link" href="mailto:{{ profile.email | escape }}">{{ profile.email | escape }}</a>
+      <nav class="contact-links" aria-label="Профили и резюме">{{ profiles(metadata.social) }}</nav>
+      {% include 'console/profile-symbols.svg' %}
+    </footer>
+  </div>
 </div>
 
 {% if metadata.latest_posts.enabled %}
-<section class="home-blog" aria-labelledby="blog-title">
+<section class="frame home-blog" aria-labelledby="blog-title">
   <h2 id="blog-title">Блог</h2>
   {% set postsList = collections.posts | head(-3) %}
   {% include 'latest_posts.njk' %}

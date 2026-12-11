@@ -6,6 +6,24 @@
   if (!tracks.length || !window.Animation?.prototype.updatePlaybackRate) return;
 
   const layers = tracks.map((track, i) => ({ track, depth: (i + 1) / tracks.length, animation: null }));
+  const passingStar = hero.querySelector(".passing-star");
+  if (passingStar) {
+    let quietPasses = 0;
+    function startPass() {
+      passingStar.hidden = quietPasses > 0;
+      if (quietPasses > 0) {
+        quietPasses--;
+        return;
+      }
+      passingStar.style.backgroundColor = Math.random() < 0.5 ? "var(--flight-blue)" : "var(--flight-gold)";
+      passingStar.style.top = `${20 + Math.random() * 60}%`;
+      quietPasses = 3 + Math.floor(Math.random() * 3);
+    }
+    passingStar.parentElement.addEventListener("animationiteration", (event) => {
+      if (event.animationName === "console-flight") startPass();
+    });
+    startPass();
+  }
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = true,
     bounds,
