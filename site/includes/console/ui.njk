@@ -1,0 +1,25 @@
+{% macro stars(surface, seed) -%}
+<span class="flight-grid {{ surface }}-stars" aria-hidden="true">
+  {%- for shadows in surface | starLayers(seed) %}
+  <span><i class="flight-track" style="--stars:{{ shadows }}"></i></span>
+  {%- endfor %}
+</span>
+{%- endmacro %}
+
+{% macro arrow() -%}<span class="arr" aria-hidden="true">↗</span>{%- endmacro %}
+
+{% macro profiles(social, telegramUrl, compact=false) -%}
+  {% for key, label in {github:'GitHub', mastodon:'Mastodon', telegram:'Telegram', twitter:'Twitter', vk:'ВКонтакте', cv:'Резюме'} %}
+    {% set href = telegramUrl if key == 'telegram' else social[key] %}
+    {% if href %}
+    <a href="{{ href | escape }}"{% if key == 'mastodon' %} rel="me"{% endif %}{% if compact %} aria-label="{{ label }}" title="{{ label }}"{% endif %}>
+      {%- if key == 'telegram' -%}
+      <span class="profile-icon" aria-hidden="true">{% icon "custom:telegram" %}</span>
+      {%- else -%}
+      <svg class="profile-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#social-{{ key }}"></use></svg>
+      {%- endif -%}
+      {% if not compact %}<span>{{ label }}</span>{{ arrow() }}{% endif %}
+    </a>
+    {% endif %}
+  {% endfor %}
+{%- endmacro %}

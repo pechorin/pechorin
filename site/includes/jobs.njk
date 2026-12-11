@@ -1,24 +1,18 @@
-<section class="jobs" aria-labelledby="jobs-title">
-  <p class="section-label">02 / Опыт</p>
-  <h2 id="jobs-title">{{ metadata.jobs.title | replace(':', '') }}</h2>
-
-  <ul class="job-list">
+{% from 'console/ui.njk' import arrow %}
+<section id="experience" aria-labelledby="experience-title">
+  <h2 class="section-title" id="experience-title">Опыт работы</h2>
+  <ol class="job-list" role="list">
     {% for job in jobs %}
-      <li class="job">
-        <div class="job-heading">
-          <h3 class="company">
-            {% if job.url %}<a href="{{ job.url }}">{{ job.company }}</a>{% else %}{{ job.company }}{% endif %}
-          </h3>
-          <span class="years">{{ job.years }}</span>
-        </div>
-        <p class="position">{{ job.position }}</p>
-      </li>
+    <li class="job-row">
+      <div class="job-head">
+        <h3 class="company">{% if job.url %}<a href="{{ job.url | escape }}">{{ job.company | escape }}</a>{% else %}{{ job.company | escape }}{% endif %}</h3>
+        <span class="years">{% if job.years.endsWith('+') %}с {{ job.years | replace('+', '') }}{% else %}{{ job.years | replace('-', '–') }}{% endif %}</span>
+      </div>
+      <p class="job-role">{{ job.position | escape }}</p>
+    </li>
     {% endfor %}
-  </ul>
-
+  </ol>
   {% if metadata.social.cv %}
-    <a href="{{ metadata.social.cv }}" class="all-jobs" aria-label="CV, все места работы">
-      <span aria-hidden="true">{% icon "custom:readdotcv" %}</span> CV
-    </a>
+  <a class="cv-link" href="{{ metadata.social.cv | escape }}">Полное резюме {{ arrow() }}</a>
   {% endif %}
 </section>

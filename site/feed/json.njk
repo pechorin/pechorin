@@ -5,11 +5,11 @@ eleventyExcludeFromCollections: true
 ---
 {
   "version": "https://jsonfeed.org/version/1.1",
-  "title": "{{ metadata.title }}",
+  "title": {{ metadata.title | dump | safe }},
   "language": "{{ metadata.language }}",
   "home_page_url": "{{ metadata.url }}",
-  "feed_url": "{{ metadata.jsonfeed.url }}",
-  "description": "{{ metadata.description }}",
+  "feed_url": {{ metadata.jsonfeed.path | url | absoluteUrl(metadata.url) | dump | safe }},
+  "description": {{ metadata.description | striptags | dump | safe }},
   "author": {
     "name": "{{ metadata.author.name }}",
     "url": "{{ metadata.author.url }}"
@@ -20,7 +20,9 @@ eleventyExcludeFromCollections: true
     {
       "id": "{{ absolutePostUrl }}",
       "url": "{{ absolutePostUrl }}",
-      "title": "{{ post.data.title }}",
+      "title": {{ post.data.title | dump | safe }},
+      {% if post.data.description %}"summary": {{ post.data.description | dump | safe }},{% endif %}
+      "tags": {{ post.data.tags | withoutBlacklistedTags | dump | safe }},
       "content_html": {% if post.templateContent %}{{ post.templateContent | htmlToAbsoluteUrls(absolutePostUrl) | dump | safe }}{% else %}""{% endif %},
       "date_published": "{{ post.date | rssDate }}"
     }

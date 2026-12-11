@@ -1,0 +1,32 @@
+{% macro chips(colors) -%}
+<span class="palette-chips" aria-hidden="true">{% for key, label in colors %}{% if loop.index <= 3 %}<i style="background:var(--{{ key }})"></i>{% endif %}{% endfor %}</span>
+{%- endmacro %}
+<aside class="life-tools" aria-label="Настройки цветов сайта" hidden>
+  <button class="palette-toggle" type="button" aria-controls="site-palette" aria-expanded="false">{{ chips({accent: true, heading: true, 'life-outside': true}) }}Цвета сайта</button>
+  <div id="site-palette" class="palette-panel" role="region" aria-label="Палитра сайта" hidden>
+    <div class="palette-search-wrap"><input type="search" aria-label="Найти цвет или раздел" placeholder="Найти цвет или раздел" autocomplete="off"></div>
+    <div class="palette-groups">
+      {% for title, colors in consolePalette %}
+      <details class="palette-group">
+        <summary>{{ title | escape }}{{ chips(colors) }}</summary>
+        <div class="palette-fields">
+          {% for key, label in colors %}
+          {% set control = key if key.startsWith('life-') else 'color-' ~ key %}
+          <div class="palette-row">
+            <label for="{{ control }}">{{ label | escape }}</label>
+            <input id="{{ control }}" name="{{ key }}" type="color">
+            <input type="text" class="palette-hex" aria-label="{{ label | escape }}, код HEX" maxlength="9" autocomplete="off" spellcheck="false">
+            <button type="button" class="palette-undo" aria-label="Сбросить цвет «{{ label | escape }}»" title="Сбросить этот цвет" disabled>↶</button>
+          </div>
+          {% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+      <p class="palette-empty" role="status" hidden>Совпадений нет.</p>
+    </div>
+    <div class="palette-footer">
+      <small>HEX · #RRGGBB или #RRGGBBAA</small>
+      <button type="button" class="palette-reset">Сбросить всё</button>
+    </div>
+  </div>
+</aside>

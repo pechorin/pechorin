@@ -1,15 +1,14 @@
 ---
 layout: page
+title: Блог
 permalink: /posts/
 eleventyNavigation:
-  key: Посты
+  key: Блог
   order: 2
 ---
-
-
-{% set postslist = collections.posts %}
-{% set listTitle = "Архив всех лонгридов" %}
-
-<div class='archive-page-posts'>
-  {% include "latest_posts.njk" %}
-</div>
+<section class="blog-archive" aria-labelledby="archive-title">
+  <h1 id="archive-title">Блог</h1>
+  {% set postsList = collections.posts %}
+  {% include 'latest_posts.njk' %}
+  <a href="{{ metadata.feed.path | url }}">Лента записей (Atom)</a>
+</section>

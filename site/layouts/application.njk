@@ -1,27 +1,22 @@
 <!doctype html>
-<html lang="{{ metadata.language or "ru" }}">
+<html lang="{{ metadata.language or 'ru' }}" data-edition="console-frames">
   <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>{{ title or metadata.title }}</title>
-    <meta name="description" content="{{ description or metadata.description | striptags }}">
-
-    {% if path_prefix %}
-      <link href="/{{ path_prefix }}/assets/style.css" rel="stylesheet">
-    {% else %}
-      <link href="/assets/style.css" rel="stylesheet">
-    {% endif %}
-
-    <link rel="alternate" href="{{ metadata.feed.path | url }}" type="application/atom+xml" title="{{ metadata.title }}">
-    <link rel="alternate" href="{{ metadata.jsonfeed.path | url }}" type="application/json" title="{{ metadata.title }}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;700&amp;family=Ubuntu+Mono:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ (title or metadata.title) | escape }}</title>
+    <meta name="description" content="{{ (description or metadata.description) | striptags | escape }}">
+    <link rel="icon" href="data:,">
+    <link rel="alternate" href="{{ metadata.feed.path | url }}" type="application/atom+xml" title="{{ metadata.title | escape }}">
+    <link rel="alternate" href="{{ metadata.jsonfeed.path | url }}" type="application/json" title="{{ metadata.title | escape }}">
+    <link rel="stylesheet" href="{{ '/assets/console/base.css' | url }}">
+    <link rel="stylesheet" href="{{ '/assets/console/console.css' | url }}">
+    <link rel="stylesheet" href="{{ '/assets/console/console-frames.css' | url }}">
+    {% if not isHome or metadata.latest_posts.enabled %}<link rel="stylesheet" href="{{ '/assets/console/reading.css' | url }}">{% endif %}
+    <script defer src="{{ '/assets/console/console-palette.js' | url }}"></script>
+    {% if isHome %}<script defer src="{{ '/assets/console/console-flight.js' | url }}"></script>{% endif %}
+    <script defer src="{{ '/assets/console/console-life.js' | url }}"></script>
   </head>
-
-  <body>
+  <body id="top">
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript" >
        (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
@@ -38,72 +33,20 @@
     </script>
     <noscript><div><img src="https://mc.yandex.ru/watch/95472264" style="position:absolute; left:-9999px;" alt="" /></div></noscript>
     <!-- /Yandex.Metrika counter -->
-
-    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
-
-    <div class='container'>
-      <header>
-        <div class='pure-g'>
-          {% if metadata.photoUrl %}
-            {% set titleGridClass = "pure-u-md-20-24 pure-u-1" %}
-            {% set photoGridClass = "pure-u-md-4-24 pure-u-1" %}
-          {% else %}
-            {% set titleGridClass = "pure-u-1" %}
-          {% endif %}
-
-          <div class='{{ titleGridClass }}'>
-            <h1 class='site-title'>
-              <a href="{{ '/' | url }}">
-                {{ metadata.title }}
-              </a>
-            </h1>
-
-            <div class='site-description'>
-              {{ metadata.description | safe }}
-            </div>
-
-            {% include 'social_links.njk' %}
-          </div>
-
-          {% if metadata.photoUrl %}
-            <div class='{{ photoGridClass }}'>
-              <div class='my-photo'>photo</div>
-            </div>
-          {% endif %}
-
-        </div>
-      </header>
-
-      <!--
-      <nav>
-        <div class="header-wrap-container">
-          <ul class="navigation">
-            {%- for entry in collections.all | eleventyNavigation %}
-              <li class="item {% if entry.url == page.url %}active{% endif %}">
-                <a href="{{ entry.url | url }}">{{ entry.title }}</a>
-              </li>
-            {%- endfor %}
-          </ul>
-        </div>
-        </nav>
-      -->
-
-      <main id="main-content"{% if templateClass %} class="{{ templateClass }}"{% endif %}>
-        <div class="content-wrap-container">
-          {{ content | safe }}
-        </div>
-      </main>
-
-      <footer>
-        <div class="content-wrap-container">
-          <div class="production-data">
-            / Последний раз обновлялось
-            <span class="number">{{ revision.buildTime }}</span>
-          </div>
-        </div>
-      </footer>
-    </div>
-
-    <!-- Current page: {{ page.url | url }} -->
+    <a class="skip" href="#main-content">Перейти к содержимому</a>
+    <canvas class="life-canvas" width="1" height="1" aria-hidden="true"></canvas>
+    <header class="frame site-head console-head">
+      <canvas class="title-life" width="1" height="1" aria-hidden="true"></canvas>
+      <a class="wordmark" href="{% if isHome %}#top{% else %}{{ '/' | url }}{% endif %}"><span>{% for part in metadata.title.split('/') %}{% if not loop.first %}/<wbr>{% endif %}{{ part | escape }}{% endfor %}</span></a>
+      {% if isHome %}<button type="button" class="life-generate" aria-label="Запустить новую колонию" aria-describedby="life-status" hidden><span class="cell-orbit" aria-hidden="true"></span></button>
+      <output id="life-status"></output>{% endif %}
+    </header>
+    <main id="main-content" class="frame{% if not isHome %} reading{% endif %}" tabindex="-1">
+      {{ content | safe }}
+    </main>
+    {% if not isHome %}
+    <footer class="frame reading-footer">Последнее обновление <time>{{ revision.buildTime }}</time></footer>
+    {% endif %}
+    {% include 'console/palette.njk' %}
   </body>
 </html>

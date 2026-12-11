@@ -2,23 +2,31 @@
   "title": "/dev/home/pechorin.andrey",
   "url": "https://pechdev.ru",
   "language": "ru",
+  "profile": {
+    "firstName": "Андрей",
+    "lastName": "Печорин",
+    "intro": "Много программирую и живу в России. Люблю семью, сына и вселенную.",
+    "email": "pechorin.andrey@ya.ru",
+    "portrait": "/assets/console/portrait.jpg"
+  },
   "description": "Привет! Меня зовут Андрей Печорин и это моя агрегационная домашняя страница. <br/> Много программирую и живу в России. Люблю семью, сына и вселенную. <br/>Не понимаю как ты здесь очутился ;)",
   "feed": {
     "subtitle": "/dev/homepage/pechorin.andrey",
     "filename": "feed.xml",
     "path": "/feed/feed.xml",
-    "id": "https://example.com/"
+    "id": "https://pechdev.ru/"
   },
   "jsonfeed": {
     "path": "/feed/feed.json",
-    "url": "https://example.com/feed/feed.json"
+    "url": "https://pechdev.ru/feed/feed.json"
   },
   "author": {
     "name": "Pechorin Andrey",
     "email": "pechorin.andrey@yandex.ru",
-    "url": "pechdev.ru"
+    "url": "https://pechdev.ru/"
   },
   "repositories": {
+    "mirror": "https://git.pechdev.ru/",
     "title": "Проекты на <a href='https://github.com/pechorin'>github.com</a> и <a href='https://git.pechdev.ru/'>git.pechdev.ru</a>",
     "description": "Программирую для души <3"
   },
@@ -27,7 +35,7 @@
     "title": "Места работы:"
   },
   "latest_posts": {
-    "enabled": true,
+    "enabled": false,
     "title": "Лонгриды"
   },
   "social": {

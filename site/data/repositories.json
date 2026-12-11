@@ -16,6 +16,7 @@
   {
     "url": "https://github.com/pechorin/algorithms-drafts",
     "name": "algorithms-drafts",
+    "lang": "ru",
     "description": "Черновики моего бесконечного обучения алгоритмам",
     "tags": ["research", "ruby"]
   },

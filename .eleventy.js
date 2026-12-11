@@ -7,6 +7,7 @@ const pluginIcons = require('eleventy-plugin-icons')
 const config = require('./lib/config')
 const markdownLibrary = require("./lib/markdown_config")
 const filters = require('./lib/filters')
+const { projectGroups, starLayers } = require('./lib/console')
 
 module.exports = function(eleventyConfig) {
   eleventyConfig.addPlugin(pluginRss)
@@ -28,8 +29,9 @@ module.exports = function(eleventyConfig) {
 
   eleventyConfig.addWatchTarget('./assets/')
 
-  // eleventyConfig.addPassthroughCopy("img")
-  // eleventyConfig.addPassthroughCopy("assets")
+  eleventyConfig.addPassthroughCopy("site/assets/console")
+  eleventyConfig.addFilter("projectGroups", projectGroups)
+  eleventyConfig.addFilter("starLayers", starLayers)
 
   eleventyConfig.addFilter("readableDate", filters.readableDate)
   eleventyConfig.addFilter('htmlDateString', filters.htmlDateString)
