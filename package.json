@@ -11,8 +11,9 @@
     "@11ty/eleventy-fetch": "^4.0.0",
     "@11ty/eleventy-navigation": "^0.3.5",
     "@11ty/eleventy-plugin-rss": "^1.2.0",
-    "@aws-sdk/client-s3": "^3.433.0",
+    "@biomejs/biome": "2.6.10",
     "@parcel/transformer-sass": "^2.9.3",
+    "dotenv": "^16.3.1",
     "eleventy-plugin-icons": "^4.3.1",
     "i": "^0.3.7",
     "luxon": "^3.4.3",
@@ -23,7 +24,6 @@
     "markdown-it-plantuml": "^1.4.1",
     "markdown-it-prism": "^2.3.0",
     "modularscale-sass": "^3.0.10",
-    "node-telegram-bot-api": "^0.63.0",
     "npm": "^10.2.1",
     "npm-run-all": "^4.1.5",
     "parcel": "^2.9.3",
@@ -31,9 +31,7 @@
     "purecss": "^3.0.0",
     "pygments-rouge-css": "^0.1.0",
     "sass": "^1.69.0",
-    "simple-icons": "^9.19.0",
-    "slimbot": "^5.1.0",
-    "dotenv": "^16.3.1"
+    "simple-icons": "^9.19.0"
   },
   "scripts": {
     "parcel": "parcel assets/*",
@@ -42,7 +40,13 @@
     "dev:parcel": "parcel watch assets/* --no-cache --no-hmr --no-autoinstall --dist-dir build/assets",
     "prod": "run-s prod:*",
     "prod:eleventy": "ELEVENTY_ENV=production eleventy --output=./build",
-    "prod:parcel": "parcel build assets/* --no-cache --dist-dir build/assets"
+    "prod:parcel": "parcel build assets/* --no-cache --dist-dir build/assets",
+    "lint": "biome lint --error-on-warnings .",
+    "lint:fix": "biome lint --write --error-on-warnings .",
+    "format": "biome format --write .",
+    "format:check": "biome format .",
+    "test": "node --test",
+    "check": "biome ci --error-on-warnings . && npm test"
   },
   "keywords": [],
   "author": "pechorin andrey",

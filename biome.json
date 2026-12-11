@@ -1,0 +1,83 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**/*.{js,cjs,mjs}",
+      ".eleventy.js",
+      "!!**/node_modules",
+      "!!build",
+      "!!.parcel-cache",
+      "!!redesign"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 110
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded"
+    }
+  },
+  "linter": {
+    "rules": {
+      "correctness": {
+        "noUndeclaredVariables": "error"
+      },
+      "preset": "recommended"
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["site/assets/**/*.js"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "require": "Browser scripts are served directly.",
+                  "module": "CommonJS is available during the build.",
+                  "process": "Read configuration during the build.",
+                  "Buffer": "Use browser data types."
+                }
+              }
+            }
+          }
+        }
+      },
+      "javascript": {
+        "formatter": {
+          "quoteStyle": "double",
+          "semicolons": "always"
+        }
+      }
+    },
+    {
+      "includes": ["lib/**", "site/data/**/*.js", ".eleventy.js", "bin/*.cjs", "test/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "document": "DOM access belongs in a browser script.",
+                  "window": "Use the Node.js environment here."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

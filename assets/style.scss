@@ -45,7 +45,7 @@ $size_xl: 80em;
   --color-url-hover: #292929;
   --color-description: #454545;
   --color-reposity-tags: #707070;
-  --color-telegram-posts: #3f3f3f;
+  --color-post-body: #3f3f3f;
   --color-post-date: #707070;
   --color-border: #dedede;
   --color-code: #627962;
@@ -209,54 +209,6 @@ main { margin-top: 50px; }
   }
 }
 
-.telegram {
-  margin-top: ms(8);
-  padding: 0 ms(0);
-
-  h2 {
-    font-weight: 300;
-
-    .second-line {
-      display: flex;
-      margin-top: ms(-4);
-      font-weight: bold;
-    }
-
-    .icon {
-      margin-right: ms(-3);
-    }
-  }
-
-  .all-posts {
-    margin-top: ms(5);
-    display: block;
-  }
-
-  .wrapper {
-    margin-top: ms(5);
-  }
-
-
-  .date {
-    font-weight: bold;
-  }
-
-  .content {
-    margin-top: ms(1);
-    padding-right: ms(7);
-    color: var(--color-telegram-posts);
-    overflow: scroll;
-  }
-
-  .post:not(:first-child) {
-    margin-top: ms(6);
-  }
-
-  .read-more-wrapper {
-    margin-top: ms(0);
-  }
-}
-
 article.post {
   h2 {
     font-size: ms(5);
@@ -311,7 +263,7 @@ article.post {
 
   .post-body {
     // font-size: ms(1);
-    color: var(--color-telegram-posts);
+    color: var(--color-post-body);
     overflow-wrap: anywhere;
   }
 

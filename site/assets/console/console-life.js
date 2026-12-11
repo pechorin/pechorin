@@ -13,40 +13,69 @@
   const generateButton = document.querySelector(".life-generate");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const pitch = 9;
-  const titleRows = 16, wakeColumns = 34;
-  const seedWakeWidth = 16, seedGap = 6;
+  const titleRows = 16,
+    wakeColumns = 34;
+  const seedWakeWidth = 16,
+    seedGap = 6;
   const matureAge = 2;
   // This eastbound Conway pattern leads the randomly populated wake.
   const titleHead = [
-    ".####.", "#...#.", "....#.", "##.#..", "......", "#.....",
-    "..#...", "#...#.", ".....#", "#....#", ".#####"
+    ".####.",
+    "#...#.",
+    "....#.",
+    "##.#..",
+    "......",
+    "#.....",
+    "..#...",
+    "#...#.",
+    ".....#",
+    "#....#",
+    ".#####",
   ];
   const generationMs = 390;
   const paintInterval = 1000 / 30;
   const stillLifeGenerations = 4;
-  const trailOpacity = .85;
-  const bondDirections = [[1, 0], [0, 1], [1, 1], [-1, 1]];
+  const trailOpacity = 0.85;
+  const bondDirections = [
+    [1, 0],
+    [0, 1],
+    [1, 1],
+    [-1, 1],
+  ];
   // Cell flags track seeded colony ancestry and blue–green contact independently.
-  const colonyFlag = 1, contactFlag = 2;
+  const colonyFlag = 1,
+    contactFlag = 2;
   // These connected Conway seeds spread east for a few generations, then die out or settle.
   const railSeeds = [
     ["##...", "##.#.", ".#.##", ".###."],
     ["#..##", "#..##", "#####"],
-    ["####", "...#", ".###"]
+    ["####", "...#", ".###"],
   ];
-  let railAnimation, lastRailCycle = null, railStops = [], railTimer = 0;
-  let titleBoard, titleVisible = false;
+  let railAnimation,
+    lastRailCycle = null,
+    railStops = [],
+    railTimer = 0;
+  let titleBoard,
+    titleVisible = false;
   let board, lastPoint;
-  let clearAreas = [], paintedAreas = [], viewport;
-  let viewportDirty = false, tweenVisible = false;
-  let live = new Map(), previous = new Map();
+  let clearAreas = [],
+    paintedAreas = [],
+    viewport;
+  let viewportDirty = false,
+    tweenVisible = false;
+  let live = new Map(),
+    previous = new Map();
   let dirty = false;
-  let frame = 0, simTimer = 0, lastPaint = null, lastTime = null, elapsed = 0;
+  let frame = 0,
+    simTimer = 0,
+    lastPaint = null,
+    lastTime = null,
+    elapsed = 0;
   function readCellColors() {
     const styles = getComputedStyle(document.documentElement);
     const colors = {};
     for (const role of ["inside", "outside", "contact", "header", "header-cool"]) {
-      colors[role] = styles.getPropertyValue("--life-" + role).trim();
+      colors[role] = styles.getPropertyValue(`--life-${role}`).trim();
     }
     return colors;
   }
@@ -64,20 +93,25 @@
   function makeGrid(columns, rows) {
     const stride = columns + 2; // The dead border prevents wrapping between rows.
     return {
-      columns, rows, stride, stillLifeAges: new Map(), touched: [],
+      columns,
+      rows,
+      stride,
+      stillLifeAges: new Map(),
+      touched: [],
       counts: new Uint8Array(stride * (rows + 2)),
-      neighbors: [-stride - 1, -stride, -stride + 1, -1, 1, stride - 1, stride, stride + 1]
+      neighbors: [-stride - 1, -stride, -stride + 1, -1, 1, stride - 1, stride, stride + 1],
     };
   }
 
   function remapCells(cells, from, to, dx = 0, dy = 0) {
     const kept = new Map();
     for (const [id, flags] of cells) {
-      const col = id % from.stride + dx, row = Math.floor(id / from.stride) + dy;
+      const col = (id % from.stride) + dx,
+        row = Math.floor(id / from.stride) + dy;
       if (col < 1 || col > to.columns || row < 1 || row > to.rows) continue;
       const dest = row * to.stride + col;
-      if (to.cardIds && !(flags & colonyFlag) &&
-          (!to.cardIds[dest] || to.cardIds[dest] !== from.cardIds[id])) continue;
+      if (to.cardIds && !(flags & colonyFlag) && (!to.cardIds[dest] || to.cardIds[dest] !== from.cardIds[id]))
+        continue;
       kept.set(dest, flags);
     }
     return kept;
@@ -86,31 +120,41 @@
   function fit() {
     const box = canvas.getBoundingClientRect();
     if (!box.width || !box.height) return;
-    const columns = Math.ceil(box.width / pitch), rows = Math.ceil(box.height / pitch);
+    const columns = Math.ceil(box.width / pitch),
+      rows = Math.ceil(box.height / pitch);
     const grid = board?.columns === columns && board.rows === rows ? board : makeGrid(columns, rows);
-    const {stride} = grid;
-    const cardIds = new Uint16Array(stride * (rows + 2)), tiles = new Map();
-    const cardMask = new Path2D(), outsideMask = new Path2D();
+    const { stride } = grid;
+    const cardIds = new Uint16Array(stride * (rows + 2)),
+      tiles = new Map();
+    const cardMask = new Path2D(),
+      outsideMask = new Path2D();
     outsideMask.rect(0, 0, box.width, box.height);
     cards.forEach((card, index) => {
       const r = card.getBoundingClientRect();
-      const left = r.left + card.clientLeft - box.left, right = r.right - card.clientLeft - box.left;
-      const top = r.top + card.clientTop - box.top, bottom = r.bottom - card.clientTop - box.top;
+      const left = r.left + card.clientLeft - box.left,
+        right = r.right - card.clientLeft - box.left;
+      const top = r.top + card.clientTop - box.top,
+        bottom = r.bottom - card.clientTop - box.top;
       cardMask.rect(left, top, right - left, bottom - top);
       outsideMask.rect(left, top, right - left, bottom - top);
-      const start = Math.ceil(left / pitch - .5) + 1, end = Math.ceil(right / pitch - .5) + 1;
-      for (let y = Math.ceil(top / pitch - .5); y < Math.ceil(bottom / pitch - .5); y++) {
+      const start = Math.ceil(left / pitch - 0.5) + 1,
+        end = Math.ceil(right / pitch - 0.5) + 1;
+      for (let y = Math.ceil(top / pitch - 0.5); y < Math.ceil(bottom / pitch - 0.5); y++) {
         const row = (y + 1) * stride;
         cardIds.fill(index + 1, row + start, row + end);
       }
-      tiles.set(card, {id: index + 1, left, top, right, bottom});
+      tiles.set(card, { id: index + 1, left, top, right, bottom });
     });
     const fitted = {
-      ...grid, tiles, cardIds, left: box.left + scrollX, top: box.top + scrollY,
+      ...grid,
+      tiles,
+      cardIds,
+      left: box.left + scrollX,
+      top: box.top + scrollY,
       zones: [
-        {mask: cardMask, role: "inside", opacity: .43},
-        {mask: outsideMask, role: "outside", opacity: .78}
-      ]
+        { mask: cardMask, role: "inside", opacity: 0.43 },
+        { mask: outsideMask, role: "outside", opacity: 0.78 },
+      ],
     };
     if (board) {
       live = remapCells(live, board, fitted);
@@ -118,13 +162,18 @@
     }
     board = fitted;
 
-    const scale = Math.min(window.devicePixelRatio || 1, 1.5, 4096 / Math.max(box.width, box.height),
-      Math.sqrt(3_000_000 / (box.width * box.height)));
-    const width = Math.max(1, Math.round(box.width * scale)), height = Math.max(1, Math.round(box.height * scale));
+    const scale = Math.min(
+      window.devicePixelRatio || 1,
+      1.5,
+      4096 / Math.max(box.width, box.height),
+      Math.sqrt(3_000_000 / (box.width * box.height)),
+    );
+    const width = Math.max(1, Math.round(box.width * scale)),
+      height = Math.max(1, Math.round(box.height * scale));
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
     ctx.setTransform(width / box.width, 0, 0, height / box.height, 0, 0);
-    ctx.lineWidth = .75;
+    ctx.lineWidth = 0.75;
     ctx.clearRect(0, 0, box.width, box.height);
     lastPoint = null;
     paintedAreas = [];
@@ -136,21 +185,23 @@
   }
 
   function cellAt(x, y, cardId = 0) {
-    const col = Math.floor(x / pitch), row = Math.floor(y / pitch);
+    const col = Math.floor(x / pitch),
+      row = Math.floor(y / pitch);
     if (col < 0 || col >= board.columns || row < 0 || row >= board.rows) return;
     const id = (row + 1) * board.stride + col + 1;
-    if (board.cardIds[id] === cardId) return {col, row};
+    if (board.cardIds[id] === cardId) return { col, row };
 
     // At a card edge, pick just one center on the same side as the pointer.
-    let nearest, nearestDistance = Infinity;
+    let nearest,
+      nearestDistance = Infinity;
     for (let py = Math.max(0, row - 1); py <= Math.min(row + 1, board.rows - 1); py++) {
       for (let px = Math.max(0, col - 1); px <= Math.min(col + 1, board.columns - 1); px++) {
         const neighbor = (py + 1) * board.stride + px + 1;
         if (board.cardIds[neighbor] !== cardId) continue;
-        const distance = ((px + .5) * pitch - x) ** 2 + ((py + .5) * pitch - y) ** 2;
+        const distance = ((px + 0.5) * pitch - x) ** 2 + ((py + 0.5) * pitch - y) ** 2;
         if (distance < nearestDistance) {
           nearestDistance = distance;
-          nearest = {col: px, row: py};
+          nearest = { col: px, row: py };
         }
       }
     }
@@ -158,12 +209,13 @@
   }
 
   function plant(cell, start) {
-    const dx = cell.col - start.col, dy = cell.row - start.row;
+    const dx = cell.col - start.col,
+      dy = cell.row - start.row;
     // Interpolate between snapped cells to avoid gaps at card edges.
     const steps = Math.max(1, Math.abs(dx), Math.abs(dy));
     for (let i = 1; i <= steps; i++) {
-      const col = start.col + Math.round(dx * i / steps);
-      const row = start.row + Math.round(dy * i / steps);
+      const col = start.col + Math.round((dx * i) / steps);
+      const row = start.row + Math.round((dy * i) / steps);
       const id = (row + 1) * board.stride + col + 1;
       if (live.has(id) && previous.has(id)) continue;
       const flags = live.get(id) ?? 0;
@@ -174,7 +226,7 @@
   }
 
   function trace(event) {
-    if (event.pointerType === "touch" || reducedMotion.matches || event.target.closest?.("a[href]")) {
+    if (event.pointerType === "touch" || reducedMotion.matches || event.target.closest?.("a .project-name")) {
       lastPoint = null;
       return;
     }
@@ -182,16 +234,18 @@
     if (!board) return;
     const tile = board.tiles.get(event.currentTarget);
     for (const sample of [...(event.getCoalescedEvents?.() || []), event]) {
-      const x = sample.pageX - board.left, y = sample.pageY - board.top;
+      const x = sample.pageX - board.left,
+        y = sample.pageY - board.top;
       const within = x >= tile.left && x < tile.right && y >= tile.top && y < tile.bottom;
       const cell = within && cellAt(x, y, tile.id);
       if (!cell) {
         lastPoint = null;
         continue;
       }
-      const start = lastPoint?.cardId === tile.id && lastPoint.pointerId === event.pointerId ? lastPoint : cell;
+      const start =
+        lastPoint?.cardId === tile.id && lastPoint.pointerId === event.pointerId ? lastPoint : cell;
       plant(cell, start);
-      lastPoint = {...cell, cardId: tile.id, pointerId: event.pointerId};
+      lastPoint = { ...cell, cardId: tile.id, pointerId: event.pointerId };
     }
     schedule();
   }
@@ -199,7 +253,7 @@
   function markContacts(population) {
     const touching = new Set();
     for (const [id, flags] of population) {
-      if ((flags & contactFlag) || !board.cardIds[id]) continue;
+      if (flags & contactFlag || !board.cardIds[id]) continue;
       for (const offset of board.neighbors) {
         const neighbor = id + offset;
         const other = population.get(neighbor);
@@ -245,10 +299,11 @@
   }
 
   function nextGeneration(grid, current, birth = 0) {
-    const {rows, stride, counts, touched} = grid;
-    const next = new Map(), colonyParent = 16; // Low four bits hold the neighbor count.
+    const { rows, stride, counts, touched } = grid;
+    const next = new Map(),
+      colonyParent = 16; // Low four bits hold the neighbor count.
     for (const [id, flags] of current) {
-      const colony = grid.cardIds && (flags & colonyFlag);
+      const colony = grid.cardIds && flags & colonyFlag;
       const trailCard = colony ? 0 : grid.cardIds?.[id];
       for (const offset of grid.neighbors) {
         const neighbor = id + offset;
@@ -259,7 +314,8 @@
       }
     }
     for (const id of touched) {
-      const value = counts[id], count = value & 15;
+      const value = counts[id],
+        count = value & 15;
       counts[id] = 0;
       const col = id % stride;
       if (id <= stride || id >= (rows + 1) * stride || col === 0 || col === stride - 1) continue;
@@ -274,31 +330,41 @@
   }
 
   function prepareLayers() {
-    const blocks = new Map(), groups = [], blockSize = 24, blocksAcross = Math.ceil(board.columns / blockSize);
-    const {stride} = board;
+    const blocks = new Map(),
+      groups = [],
+      blockSize = 24,
+      blocksAcross = Math.ceil(board.columns / blockSize);
+    const { stride } = board;
     function layerFor(was, is, flags) {
       const phase = was && is ? 0 : is ? 1 : 2;
-      return groups[flags * 3 + phase] ??= {flags, phase, opacity: flags & colonyFlag ? 1 : trailOpacity};
+      const key = flags * 3 + phase;
+      groups[key] ??= { flags, phase, opacity: flags & colonyFlag ? 1 : trailOpacity };
+      return groups[key];
     }
     function connected(cells, id, neighbor, dx, dy) {
       return cells.has(neighbor) && (!dx || !dy || (!cells.has(id + dx) && !cells.has(id + dy * stride)));
     }
     function addCell(id, flags, was, is) {
-      const col = id % stride - 1, row = Math.floor(id / stride) - 1;
-      const x = (col + .5) * pitch, y = (row + .5) * pitch;
+      const col = (id % stride) - 1,
+        row = Math.floor(id / stride) - 1;
+      const x = (col + 0.5) * pitch,
+        y = (row + 0.5) * pitch;
       if (x < viewport.left || x > viewport.right || y < viewport.top || y > viewport.bottom) return;
-      const key = board.cardIds[id] || -1 - Math.floor(row / blockSize) * blocksAcross - Math.floor(col / blockSize);
+      const key =
+        board.cardIds[id] || -1 - Math.floor(row / blockSize) * blocksAcross - Math.floor(col / blockSize);
       let patch = blocks.get(key);
       if (!patch) {
-        patch = {left: x, right: x, top: y, bottom: y};
+        patch = { left: x, right: x, top: y, bottom: y };
         blocks.set(key, patch);
       }
-      patch.left = Math.min(patch.left, x); patch.right = Math.max(patch.right, x);
-      patch.top = Math.min(patch.top, y); patch.bottom = Math.max(patch.bottom, y);
+      patch.left = Math.min(patch.left, x);
+      patch.right = Math.max(patch.right, x);
+      patch.top = Math.min(patch.top, y);
+      patch.bottom = Math.max(patch.bottom, y);
       const layer = layerFor(was, is, flags);
-      const dots = layer.dots ??= new Path2D();
-      dots.moveTo(x + 1.5, y);
-      dots.arc(x, y, 1.5, 0, Math.PI * 2);
+      layer.dots ??= new Path2D();
+      layer.dots.moveTo(x + 1.5, y);
+      layer.dots.arc(x, y, 1.5, 0, Math.PI * 2);
       for (const [dx, dy] of bondDirections) {
         const neighbor = id + dx + dy * stride;
         const oldBond = was && connected(previous, id, neighbor, dx, dy);
@@ -306,26 +372,36 @@
         if (!oldBond && !newBond) continue;
         const cells = newBond ? live : previous;
         const bond = layerFor(oldBond, newBond, cells.get(id) & cells.get(neighbor));
-        const path = bond.bonds ??= new Path2D();
-        path.moveTo(x + dx, y + dy);
-        path.lineTo(x + (pitch - 1) * dx, y + (pitch - 1) * dy);
+        bond.bonds ??= new Path2D();
+        bond.bonds.moveTo(x + dx, y + dy);
+        bond.bonds.lineTo(x + (pitch - 1) * dx, y + (pitch - 1) * dy);
       }
     }
     for (const [id, flags] of live) addCell(id, flags, previous.has(id), true);
     for (const [id, flags] of previous) if (!live.has(id)) addCell(id, flags, true, false);
-    clearAreas = Array.from(blocks.values(), p =>
-      [p.left - pitch, p.top - pitch, p.right - p.left + 2 * pitch, p.bottom - p.top + 2 * pitch]);
+    clearAreas = Array.from(blocks.values(), (p) => [
+      p.left - pitch,
+      p.top - pitch,
+      p.right - p.left + 2 * pitch,
+      p.bottom - p.top + 2 * pitch,
+    ]);
     const layers = groups.filter(Boolean);
     for (const zone of board.zones) {
-      zone.layers = zone.role === "inside" ? layers : layers.filter(layer => layer.flags & colonyFlag);
+      zone.layers = zone.role === "inside" ? layers : layers.filter((layer) => layer.flags & colonyFlag);
     }
-    tweenVisible = layers.some(layer => layer.phase !== 0);
+    tweenVisible = layers.some((layer) => layer.phase !== 0);
     viewportDirty = dirty = false;
   }
 
   function measureViewport() {
-    const x = scrollX - board.left, y = scrollY - board.top;
-    viewport = {left: x - pitch, top: y - pitch, right: x + innerWidth + pitch, bottom: y + innerHeight + pitch};
+    const x = scrollX - board.left,
+      y = scrollY - board.top;
+    viewport = {
+      left: x - pitch,
+      top: y - pitch,
+      right: x + innerWidth + pitch,
+      bottom: y + innerHeight + pitch,
+    };
     viewportDirty = true;
   }
 
@@ -345,7 +421,7 @@
         const color = palette[layer.flags & contactFlag ? "contact" : zone.role];
         if (layer.bonds) {
           ctx.strokeStyle = color;
-          ctx.globalAlpha = alpha * .62;
+          ctx.globalAlpha = alpha * 0.62;
           ctx.stroke(layer.bonds);
         }
         if (layer.dots) {
@@ -401,20 +477,23 @@
       if (!frame) frame = requestAnimationFrame(animate);
     } else if (!frame && !simTimer) {
       // Static or offscreen cells only need their next generation.
-      simTimer = setTimeout(() => {
-        simTimer = 0;
-        frame = requestAnimationFrame(animate);
-      }, Math.max(0, lastTime + generationMs - elapsed - performance.now()));
+      simTimer = setTimeout(
+        () => {
+          simTimer = 0;
+          frame = requestAnimationFrame(animate);
+        },
+        Math.max(0, lastTime + generationMs - elapsed - performance.now()),
+      );
     }
   }
 
-  function seedRailWave({x, y}) {
+  function seedRailWave({ x, y }) {
     if (!board) fit();
     if (!board) return;
     const origin = cellAt(x, y);
     if (!origin) return;
     const seed = railSeeds[Math.floor(Math.random() * railSeeds.length)];
-    const vertical = Math.random() < .5 ? -1 : 1;
+    const vertical = Math.random() < 0.5 ? -1 : 1;
     for (const [dy, row] of seed.entries()) {
       const cy = origin.row + dy * vertical;
       if (cy < 0 || cy >= board.rows) continue;
@@ -431,16 +510,17 @@
 
   function seedTitle(grid) {
     const cells = new Map();
-    const headWidth = titleHead[0].length, headCol = grid.startFront - headWidth + 1;
+    const headWidth = titleHead[0].length,
+      headCol = grid.startFront - headWidth + 1;
     const wakeWidth = Math.max(0, headCol - seedGap - grid.startCol);
     let slots = wakeWidth * (grid.rows - 2);
-    let remaining = Math.round(slots * (.25 + Math.random() * .125));
+    let remaining = Math.round(slots * (0.25 + Math.random() * 0.125));
     // Sample without replacement so the launch has a bounded density on every load.
     for (let row = 1; row < grid.rows - 1; row++) {
       for (let col = 0; col < wakeWidth; col++) {
         if (Math.random() * slots < remaining) {
           const id = (row + 1) * grid.stride + grid.startCol + col + 1;
-          cells.set(id, Math.random() < .5 ? -matureAge : 0);
+          cells.set(id, Math.random() < 0.5 ? -matureAge : 0);
           remaining--;
         }
         slots--;
@@ -457,29 +537,56 @@
   }
 
   function fitTitle() {
-    const {width, height, left} = titleCanvas.getBoundingClientRect();
+    const { width, height, left } = titleCanvas.getBoundingClientRect();
     if (!width || !height) return;
     const scale = Math.min(window.devicePixelRatio || 1, 1.5);
-    const w = Math.max(1, Math.round(width * scale)), h = Math.max(1, Math.round(height * scale));
-    if (titleBoard?.width === width && titleBoard.height === height && titleCanvas.width === w && titleCanvas.height === h) return;
-    const pitch = Math.min(5, height / titleRows), visibleColumns = Math.ceil(width / pitch);
+    const w = Math.max(1, Math.round(width * scale)),
+      h = Math.max(1, Math.round(height * scale));
+    if (
+      titleBoard?.width === width &&
+      titleBoard.height === height &&
+      titleCanvas.width === w &&
+      titleCanvas.height === h
+    )
+      return;
+    const pitch = Math.min(5, height / titleRows),
+      visibleColumns = Math.ceil(width / pitch);
     const label = titleCanvas.parentElement.querySelector(".wordmark > span").getBoundingClientRect();
     const headWidth = titleHead[0].length;
-    const startCol = Math.max(0, Math.min(visibleColumns - headWidth, Math.floor((label.left - left) / pitch)));
-    const headCol = Math.max(startCol, Math.min(startCol + seedWakeWidth + seedGap, visibleColumns - headWidth));
+    const startCol = Math.max(
+      0,
+      Math.min(visibleColumns - headWidth, Math.floor((label.left - left) / pitch)),
+    );
+    const headCol = Math.max(
+      startCol,
+      Math.min(startCol + seedWakeWidth + seedGap, visibleColumns - headWidth),
+    );
     const startFront = headCol + headWidth - 1;
-    const grid = {...makeGrid(visibleColumns + wakeColumns, titleRows), visibleColumns, startCol, width, height, pitch,
-      startFront, front: startFront,
-      top: (height - titleRows * pitch) / 2, generation: titleBoard?.generation ?? 0,
-      elapsed: titleBoard?.elapsed ?? 0, lastTime: titleBoard?.lastTime ?? null};
+    const grid = {
+      ...makeGrid(visibleColumns + wakeColumns, titleRows),
+      visibleColumns,
+      startCol,
+      width,
+      height,
+      pitch,
+      startFront,
+      front: startFront,
+      top: (height - titleRows * pitch) / 2,
+      generation: titleBoard?.generation ?? 0,
+      elapsed: titleBoard?.elapsed ?? 0,
+      lastTime: titleBoard?.lastTime ?? null,
+    };
     if (titleBoard) {
-      const progress = (titleBoard.front - titleBoard.startFront) / Math.max(1, titleBoard.visibleColumns - titleBoard.startFront);
+      const progress =
+        (titleBoard.front - titleBoard.startFront) /
+        Math.max(1, titleBoard.visibleColumns - titleBoard.startFront);
       let dx = Math.round(startFront + progress * (visibleColumns - startFront) - titleBoard.front);
       // Keep the visible shape together when a narrower header moves its front toward the left edge.
-      let leftmost = Infinity, rightmost = -Infinity;
+      let leftmost = Infinity,
+        rightmost = -Infinity;
       for (const cells of [titleBoard.live, titleBoard.previous]) {
         for (const id of cells.keys()) {
-          const col = id % titleBoard.stride - 1;
+          const col = (id % titleBoard.stride) - 1;
           if (col < titleBoard.visibleColumns) {
             leftmost = Math.min(leftmost, col);
             rightmost = Math.max(rightmost, col);
@@ -516,10 +623,11 @@
       grid.previous = grid.live;
       grid.live = nextGeneration(grid, grid.previous, ++grid.generation);
       // Advance the trailing cutoff even if a random collision leaves an oscillator behind.
-      let front = grid.front + (grid.generation % 4 === 0 ? 1 : 0), onScreen = false;
-      for (const id of grid.live.keys()) front = Math.max(front, id % grid.stride - 1);
+      let front = grid.front + (grid.generation % 4 === 0 ? 1 : 0),
+        onScreen = false;
+      for (const id of grid.live.keys()) front = Math.max(front, (id % grid.stride) - 1);
       for (const id of grid.live.keys()) {
-        const col = id % grid.stride - 1;
+        const col = (id % grid.stride) - 1;
         if (col <= front - wakeColumns) grid.live.delete(id);
         else if (col < grid.visibleColumns) onScreen = true;
       }
@@ -531,45 +639,56 @@
   }
 
   function prepareTitle(grid) {
-    const layers = [], size = grid.pitch * .62;
-    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    const layers = [],
+      size = grid.pitch * 0.62;
+    let left = Infinity,
+      right = -Infinity,
+      top = Infinity,
+      bottom = -Infinity;
     function pixel(id, born, phase) {
       const age = grid.generation - born - (phase === 2 ? 1 : 0);
       const mature = age >= matureAge;
       const color = mature ? "header-cool" : "header";
-      const layer = layers[(mature ? 3 : 0) + phase] ??= {color, phase, path: new Path2D()};
-      const x = (id % grid.stride - .5) * grid.pitch, y = grid.top + (Math.floor(id / grid.stride) - .5) * grid.pitch;
-      layer.path.rect(x - size / 2, y - size / 2, size, size);
-      left = Math.min(left, x); right = Math.max(right, x);
-      top = Math.min(top, y); bottom = Math.max(bottom, y);
+      const key = (mature ? 3 : 0) + phase;
+      layers[key] ??= { color, phase, path: new Path2D() };
+      const x = ((id % grid.stride) - 0.5) * grid.pitch,
+        y = grid.top + (Math.floor(id / grid.stride) - 0.5) * grid.pitch;
+      layers[key].path.rect(x - size / 2, y - size / 2, size, size);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
     }
     for (const [id, born] of grid.live) pixel(id, born, grid.previous.has(id) ? 0 : 1);
     for (const [id, born] of grid.previous) if (!grid.live.has(id)) pixel(id, born, 2);
     grid.layers = layers.filter(Boolean);
-    grid.area = left <= right ? [left - size, top - size, right - left + 2 * size, bottom - top + 2 * size] : null;
+    grid.area =
+      left <= right ? [left - size, top - size, right - left + 2 * size, bottom - top + 2 * size] : null;
   }
 
   function drawTitle() {
     const grid = titleBoard;
     if (grid.painted) titleCtx.clearRect(...grid.painted);
     grid.painted = grid.area;
-    const progress = grid.elapsed / generationMs, t = progress * progress * (3 - 2 * progress);
+    const progress = grid.elapsed / generationMs,
+      t = progress * progress * (3 - 2 * progress);
     for (const layer of grid.layers) {
       const weight = layer.phase === 0 ? 1 : layer.phase === 1 ? t : 1 - t;
       if (!weight) continue;
       titleCtx.fillStyle = palette[layer.color];
-      titleCtx.globalAlpha = .76 * weight;
+      titleCtx.globalAlpha = 0.76 * weight;
       titleCtx.fill(layer.path);
     }
   }
 
   function measureRail() {
     if (!pulse) return;
-    const top = pulse.getBoundingClientRect().top, box = canvas.getBoundingClientRect();
+    const top = pulse.getBoundingClientRect().top,
+      box = canvas.getBoundingClientRect();
     const spacing = parseFloat(getComputedStyle(pulse).getPropertyValue("--pulse-step"));
-    railStops = junctions.map(junction => {
+    railStops = junctions.map((junction) => {
       const r = junction.getBoundingClientRect();
-      return {x: r.left - box.left, y: r.top - box.top, offset: (r.top - top) / spacing};
+      return { x: r.left - box.left, y: r.top - box.top, offset: (r.top - top) / spacing };
     });
     lastRailCycle = null;
     checkRailCrossings();
@@ -583,59 +702,76 @@
     let remaining = 1;
     for (const stop of railStops) {
       const at = cycle + stop.offset;
-      if (lastRailCycle !== null && Math.floor(at) > Math.floor(lastRailCycle + stop.offset)) seedRailWave(stop);
+      if (lastRailCycle !== null && Math.floor(at) > Math.floor(lastRailCycle + stop.offset))
+        seedRailWave(stop);
       remaining = Math.min(remaining, 1 - (at - Math.floor(at)));
     }
     lastRailCycle = cycle;
     // Sample the CSS timeline again at the next junction, accounting for a delayed wake.
-    railTimer = setTimeout(checkRailCrossings, Math.max(16, Math.ceil(remaining * timing.duration / railAnimation.playbackRate)));
+    railTimer = setTimeout(
+      checkRailCrossings,
+      Math.max(16, Math.ceil((remaining * timing.duration) / railAnimation.playbackRate)),
+    );
     if (dirty) schedule();
   }
 
   function syncRail() {
-    railAnimation = pulse && !document.hidden && !reducedMotion.matches && !rail.hasAttribute("data-flight-paused")
-      ? pulse.getAnimations?.({subtree: true}).find(animation => animation.animationName === "console-project-pulse") : null;
+    railAnimation =
+      pulse && !document.hidden && !reducedMotion.matches && !rail.hasAttribute("data-flight-paused")
+        ? pulse
+            .getAnimations?.({ subtree: true })
+            .find((animation) => animation.animationName === "console-project-pulse")
+        : null;
     lastRailCycle = null;
     checkRailCrossings();
     schedule();
   }
 
-  function generate() {
+  const corner = document.querySelector(".life-corner");
+  let cornerVisible = false,
+    cornerStarted = false;
+  const cornerObserver =
+    corner &&
+    new IntersectionObserver(([entry]) => {
+      cornerVisible = entry.isIntersecting;
+      startCorner();
+    });
+  function generate(reportSeed = false) {
+    if (document.hidden || reducedMotion.matches) return;
     if (!board) fit();
     if (!board) return;
     const seed = crypto.getRandomValues(new Uint32Array(1))[0];
     let state = seed;
-    const {rows, columns, stride} = board;
-    const box = canvas.getBoundingClientRect(), button = generateButton.getBoundingClientRect();
-    const right = Math.max(1, Math.min(columns, Math.floor((button.right - box.left) / pitch)));
-    const top = Math.max(1, Math.min(rows, Math.ceil((button.bottom - box.top) / pitch) + 1));
-    const width = Math.min(14, right, Math.ceil(columns / 3));
-    const height = Math.min(10, rows - top + 1);
-    live = new Map();
-    // Seed a quarter ellipse growing down and left from the button.
-    const threshold = .32 * 2 ** 32;
+    const { rows, columns, stride } = board;
+    const width = Math.min(14, Math.ceil(columns / 3));
+    const height = Math.min(10, rows);
+    const threshold = 0.32 * 2 ** 32;
     for (let y = 0; y < height; y++) {
       const span = Math.ceil(width * Math.sqrt(1 - (y / height) ** 2));
       for (let x = 0; x < span; x++) {
         state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-        if (state < threshold) live.set((top + y) * stride + right - x, colonyFlag);
+        if (state >= threshold) continue;
+        const id = (rows - y) * stride + columns - x;
+        const flags = (live.get(id) ?? 0) | colonyFlag;
+        live.set(id, flags);
+        previous.set(id, flags);
       }
     }
-    markContacts(live);
-    previous = new Map(live);
-    board.stillLifeAges.clear();
-    lastPoint = lastTime = null;
-    elapsed = 0;
-    prepareLayers();
-    draw(0);
+    cornerStarted = dirty = true;
+    cornerObserver?.disconnect();
     schedule();
-
-    const status = "Сид 0x" + seed.toString(16).padStart(8, "0").toUpperCase();
-    generateButton.title = generateButton.getAttribute("aria-label") + " · " + status;
-    document.getElementById("life-status").value = status;
+    if (reportSeed) {
+      const status = `Сид 0x${seed.toString(16).padStart(8, "0").toUpperCase()}`;
+      generateButton.title = `${generateButton.getAttribute("aria-label")} · ${status}`;
+      document.getElementById("life-status").value = status;
+    }
   }
 
-  generateButton?.addEventListener("click", generate);
+  function startCorner() {
+    if (cornerVisible && !cornerStarted) generate();
+  }
+  generateButton?.addEventListener("click", () => generate(true));
+  if (corner) cornerObserver.observe(corner);
   if (titleCtx) {
     new ResizeObserver(fitTitle).observe(titleCanvas);
     new IntersectionObserver(([entry]) => {
@@ -646,9 +782,11 @@
     fitTitle();
   }
   for (const card of cards) {
-    card.addEventListener("pointermove", trace, {passive: true});
+    card.addEventListener("pointermove", trace, { passive: true });
     for (const event of ["pointerleave", "pointercancel"]) {
-      card.addEventListener(event, () => { lastPoint = null; });
+      card.addEventListener(event, () => {
+        lastPoint = null;
+      });
     }
   }
   function viewportChanged() {
@@ -658,8 +796,8 @@
       schedule();
     }
   }
-  window.addEventListener("scroll", viewportChanged, {passive: true});
-  window.addEventListener("resize", viewportChanged, {passive: true});
+  window.addEventListener("scroll", viewportChanged, { passive: true });
+  window.addEventListener("resize", viewportChanged, { passive: true });
   const resize = new ResizeObserver(() => {
     measureRail();
     if (board) fit();
@@ -671,22 +809,30 @@
     for (const junction of junctions) resize.observe(junction.parentElement);
     pulse.addEventListener("animationstart", syncRail);
     pulse.addEventListener("animationiteration", checkRailCrossings);
-    new MutationObserver(syncRail).observe(rail, {attributes: true, attributeFilter: ["data-flight-paused"]});
+    new MutationObserver(syncRail).observe(rail, {
+      attributes: true,
+      attributeFilter: ["data-flight-paused"],
+    });
     measureRail();
     syncRail();
   }
   document.addEventListener("visibilitychange", () => {
     lastPoint = null;
+    startCorner();
     syncRail();
   });
   reducedMotion.addEventListener("change", () => {
     syncRail();
-    if (!reducedMotion.matches) return;
+    if (!reducedMotion.matches) {
+      startCorner();
+      return;
+    }
     dirty = false;
     live.clear();
     previous.clear();
     board = lastPoint = null;
-    clearAreas = []; paintedAreas = [];
+    clearAreas = [];
+    paintedAreas = [];
     viewportDirty = tweenVisible = false;
     elapsed = 0;
     canvas.width = canvas.height = 1;

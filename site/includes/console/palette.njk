@@ -1,10 +1,16 @@
 {% macro chips(colors) -%}
 <span class="palette-chips" aria-hidden="true">{% for key, label in colors %}{% if loop.index <= 3 %}<i style="background:var(--{{ key }})"></i>{% endif %}{% endfor %}</span>
 {%- endmacro %}
-<aside class="life-tools" aria-label="Настройки цветов сайта" hidden>
-  <button class="palette-toggle" type="button" aria-controls="site-palette" aria-expanded="false">{{ chips({accent: true, heading: true, 'life-outside': true}) }}Цвета сайта</button>
+<div class="life-tools" role="group" aria-label="Цветовая тема" hidden>
+  {% for key, name in {green:'Фосфор', ice:'Лёд', amber:'Янтарь', amethyst:'Аметист', coral:'Коралл'} %}
+  <button class="theme-dot" type="button" data-theme="{{ key }}" aria-label="Тема «{{ name }}»" title="{{ name }}" aria-pressed="{{ 'true' if loop.first else 'false' }}"></button>
+  {% endfor %}
+  <button class="theme-dot palette-toggle" type="button" aria-controls="site-palette" aria-expanded="false" aria-label="Редактор темы" title="Редактор темы"></button>
   <div id="site-palette" class="palette-panel" role="region" aria-label="Палитра сайта" hidden>
-    <div class="palette-search-wrap"><input type="search" aria-label="Найти цвет или раздел" placeholder="Найти цвет или раздел" autocomplete="off"></div>
+    <div class="palette-search-wrap">
+      <input type="search" aria-label="Найти цвет или раздел" placeholder="Найти цвет или раздел" autocomplete="off">
+      <button class="palette-close" type="button" aria-label="Закрыть редактор" title="Закрыть редактор">×</button>
+    </div>
     <div class="palette-groups">
       {% for title, colors in consolePalette %}
       <details class="palette-group">
@@ -29,4 +35,4 @@
       <button type="button" class="palette-reset">Сбросить всё</button>
     </div>
   </div>
-</aside>
+</div>

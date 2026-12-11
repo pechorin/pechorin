@@ -12,7 +12,10 @@
     </li>
     {% endfor %}
   </ol>
-  {% if metadata.social.cv %}
-  <a class="cv-link" href="{{ metadata.social.cv | escape }}">Полное резюме {{ arrow() }}</a>
-  {% endif %}
+  <div class="action-links">
+    {% if metadata.social.cv %}
+    <a class="cv-link" href="{{ metadata.social.cv | escape }}">Полное резюме {{ arrow() }}</a>
+    {% endif %}
+    <a class="cv-link" href="{{ '/resume.pdf' | url }}" type="application/pdf">Резюме (PDF)</a>
+  </div>
 </section>

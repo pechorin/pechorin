@@ -15,7 +15,7 @@
 .reading a:hover, .home-blog a:hover { color: var(--link-hover); }
 .back-to-blog { display: inline-block; margin-bottom: 1.75rem; }
 .post-meta, .post-meta .tags, .post-navigation { display: flex; flex-wrap: wrap; align-items: baseline; gap: .5rem 1rem; }
-.post-meta, .blog-list time, .reading-footer { color: var(--muted); font: .85rem/1.6 var(--mono); }
+.post-meta, .blog-list time { color: var(--muted); font: .85rem/1.6 var(--mono); }
 .post-body { margin-top: 2rem; font: clamp(1rem, 1.35vw, 1.125rem)/1.7 var(--sans); }
 .post-body > * + *, .post-body li > p + p { margin-top: 1em; }
 .post-body :is(h2, h3, h4) { margin: 1.65em 0 .5em; }
@@ -36,9 +36,7 @@
 .reading :is(th, td) { padding: .5em .7em; border: 1px solid var(--rule); text-align: start; }
 .reading .direct-link { margin-left: .3em; font-size: .8em; text-decoration: none; opacity: 0; }
 .reading :is(h1, h2, h3, h4, h5):is(:hover, :focus-within) .direct-link { opacity: 1; }
-.post-navigation, .reading-footer { padding-block-start: 1.25rem; border-top: 1px solid var(--rule); }
-.post-navigation { justify-content: space-between; margin-block-start: 3rem; }
-.reading-footer { max-width: 76ch; padding-block-end: 6rem; }
+.post-navigation { justify-content: space-between; margin-block-start: 3rem; padding-block-start: 1.25rem; border-top: 1px solid var(--rule); }
 .blog-list { padding: 0; margin: 1.5rem 0; list-style: none; }
 .blog-list li { padding-block: 1.25rem; border-top: 1px solid var(--rule); }
 .blog-list time { display: block; margin-bottom: .35rem; }

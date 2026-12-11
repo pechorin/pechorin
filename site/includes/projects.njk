@@ -1,0 +1,41 @@
+{% from 'console/ui.njk' import stars, arrow %}
+<section id="projects" class="console-projects" aria-label="Каталог проектов">
+  <div class="life-field">
+    <span class="project-rail" aria-hidden="true"><i class="rail-pulse"></i></span>
+    {% for group in projects | projectGroups %}
+    <section class="project-group" aria-labelledby="{{ group.id }}-title">
+      <span class="rail-junction" aria-hidden="true"></span>
+      <h2 id="{{ group.id }}-title">{{ group.title | escape }}</h2>
+      <ul class="project-list" role="list">
+        {% for project in group.projects %}
+        {% set cardTag = 'a' if project.url else 'div' %}
+        <li{% if project.promoted %} class="project-promoted"{% endif %}>
+          <{{ cardTag }} class="project-row"{% if project.url %} href="{{ project.url | escape }}" aria-label="{{ project.name | escape }}"{% endif %}>
+            {{ stars('card', project.name) }}
+            <span class="card-pulse" aria-hidden="true"></span>
+            <div class="project-head">
+              <h3 class="project-name"><span{% if project.demo %} class="demo-name"{% endif %}>{{ project.name | escape }}{% if project.url %}&nbsp;{{ arrow() }}{% endif %}</span></h3>
+              {% if project.demo %}<span class="demo-label">демо</span>
+              {% elif project.stars %}<span class="stars" aria-label="{{ project.stars | escape }} звёзд на GitHub"><span aria-hidden="true">☆</span> {{ project.stars | escape }}</span>{% endif %}
+            </div>
+            <div class="project-body">
+              {% if project.promoted %}<p class="project-promotion" lang="en">[promoted]</p>{% endif %}
+              {% if project.description %}<p class="project-desc" lang="{{ project.lang | escape }}">{{ project.description | trim | escape }}</p>{% endif %}
+              {% if project.note %}<p class="project-note">{{ project.note | escape }}</p>{% endif %}
+              {% if project.idea %}<dl class="project-idea"><dt>идея:</dt> <dd>{{ project.idea | escape }}</dd></dl>{% endif %}
+            </div>
+            {% if project.tags | length %}
+            <ul class="project-tags" role="list" aria-label="Теги проекта">{% for tag in project.tags %}<li>{{ tag | escape }}</li>{% endfor %}</ul>
+            {% endif %}
+          </{{ cardTag }}>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endfor %}
+  </div>
+  <nav class="repo-sources" aria-label="Все репозитории">
+    <a href="{{ metadata.social.github | escape }}">GitHub {{ arrow() }}</a>
+    <a href="{{ metadata.repositories.mirror | escape }}">git.pechdev.ru {{ arrow() }}</a>
+  </nav>
+</section>

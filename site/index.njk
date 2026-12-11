@@ -16,7 +16,7 @@ isHome: true
   <div class="console-copy">
     <p class="intro">{{ profile.intro | escape }}</p>
     <div class="profile-actions">
-      <div class="profile-icons" role="group" aria-label="Профили и резюме">{{ profiles(metadata.social, telegram.channelUrl, true) }}</div>
+      <div class="profile-icons" role="group" aria-label="Профили и резюме">{{ profiles(metadata.social, true) }}</div>
       <a class="profile-email" href="mailto:{{ profile.email | escape }}">{{ profile.email | escape }}</a>
     </div>
   </div>
@@ -25,7 +25,7 @@ isHome: true
   </figure>
 </div>
 
-{% include 'repositories.njk' %}
+{% include 'projects.njk' %}
 
 <div class="console-lower">
   {{ stars('footer', 'console-footer') }}
@@ -33,7 +33,7 @@ isHome: true
   <footer class="contact-footer" id="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">Контакты</h2>
     <a class="email-link" href="mailto:{{ profile.email | escape }}">{{ profile.email | escape }}</a>
-    <nav class="contact-links" aria-label="Профили и резюме">{{ profiles(metadata.social, telegram.channelUrl) }}</nav>
+    <nav class="contact-links" aria-label="Профили и резюме">{{ profiles(metadata.social) }}</nav>
     {% include 'console/profile-symbols.svg' %}
   </footer>
 </div>

@@ -1,0 +1,118 @@
+{
+  "sections": {
+    "projects": "projects/current",
+    "in_development": "projects/in-development",
+    "research": "research",
+    "vim": "tools/vim",
+    "archive": "projects/archive"
+  },
+  "items": [
+    {
+      "name": "rusup",
+      "group": "projects",
+      "promoted": true,
+      "url": "https://github.com/pechorin/rusup",
+      "stars": 0,
+      "description": "Tiny composable yaml based infrastructure provisiong tool",
+      "idea": "Взять sup, добавить наследование и переписать на rust",
+      "note": "",
+      "tags": ["rust", "deploy"]
+    },
+    {
+      "name": "djity",
+      "group": "projects",
+      "promoted": true,
+      "url": "https://git.pechdev.ru/pechorin/djity",
+      "stars": 0,
+      "description": "Git client on rust and gpui",
+      "note": "",
+      "tags": ["rust", "gpui"]
+    },
+    {
+      "name": "maloreader",
+      "group": "in_development",
+      "promoted": false,
+      "stars": 0,
+      "description": "Coming soon",
+      "note": "",
+      "tags": ["golang"]
+    },
+    {
+      "name": "rugenty",
+      "group": "in_development",
+      "promoted": false,
+      "stars": 0,
+      "description": "Coming soon",
+      "note": "",
+      "tags": ["rust"]
+    },
+    {
+      "name": "any-jump.vim",
+      "group": "vim",
+      "era": "pre-ai",
+      "promoted": true,
+      "url": "http://github.com/pechorin/any-jump.vim",
+      "stars": "1000+",
+      "description": "Jump to any definition and reference without ide overhead",
+      "idea": "Сконвертировать lisp базу регекспов грамматики определений в vim language и использвать ripgrep для быстрого поиска по ним",
+      "tags": ["viml"]
+    },
+    {
+      "name": "nvim-config-loader",
+      "group": "vim",
+      "era": "pre-ai",
+      "url": "https://github.com/pechorin/nvim-config-loader",
+      "description": "Setup all your Vim with a single Lua table! ",
+      "note": "Еще один метод загрузки конфигурации vim",
+      "tags": ["research", "lua"]
+    },
+    {
+      "name": "u-keymapper.vim",
+      "group": "vim",
+      "era": "pre-ai",
+      "url": "https://github.com/pechorin/u-keymapper.vim",
+      "description": "Universal key mapper for vim and nvim",
+      "note": "DSL для маппинга кейбиндов сразу для vim и neovim api",
+      "tags": ["viml"]
+    },
+    {
+      "name": "agentic-project-quality",
+      "group": "research",
+      "promoted": true,
+      "url": "https://github.com/pechorin/agentic-project-quality",
+      "lang": "ru",
+      "description": "Установка линтеров и внедрение практик разработки для ИИ-агентов ",
+      "note": "",
+      "tags": ["ai", "project quality", "skill install"]
+    },
+    {
+      "name": "algorithms-drafts",
+      "group": "research",
+      "era": "pre-ai",
+      "url": "https://github.com/pechorin/algorithms-drafts",
+      "lang": "ru",
+      "description": "Реализация каких-то алгоритмов сортировки на ruby с замерами производительности и аллокаций",
+      "note": "",
+      "tags": ["research", "ruby"]
+    },
+    {
+      "name": "pbr.sh",
+      "group": "research",
+      "era": "pre-ai",
+      "url": "http://github.com/pechorin/pbr.sh",
+      "description": "Provise, backup and restore system for docker based hosts",
+      "note": "Начальная попытка деплоить инфраструктуру через bash, заодно и научиться ему",
+      "tags": ["archive", "research", "bash"]
+    },
+    {
+      "name": "sync-repo-docs-to-notion",
+      "group": "archive",
+      "era": "pre-ai",
+      "idea": "",
+      "url": "https://github.com/pechorin/sync-repo-docs-to-notion",
+      "description": "Sync repository markdown documentation to Notion",
+      "note": "",
+      "tags": ["javascript", "github-action"]
+    }
+  ]
+}

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="{{ '/assets/console/base.css' | url }}">
     <link rel="stylesheet" href="{{ '/assets/console/console.css' | url }}">
     <link rel="stylesheet" href="{{ '/assets/console/console-frames.css' | url }}">
+    <link rel="stylesheet" href="{{ '/assets/console/themes.css' | url }}">
     {% if not isHome or metadata.latest_posts.enabled %}<link rel="stylesheet" href="{{ '/assets/console/reading.css' | url }}">{% endif %}
     <script defer src="{{ '/assets/console/console-palette.js' | url }}"></script>
     {% if isHome %}<script defer src="{{ '/assets/console/console-flight.js' | url }}"></script>{% endif %}
@@ -35,18 +36,16 @@
     <!-- /Yandex.Metrika counter -->
     <a class="skip" href="#main-content">Перейти к содержимому</a>
     <canvas class="life-canvas" width="1" height="1" aria-hidden="true"></canvas>
+    {% if isHome %}<span class="life-corner" aria-hidden="true"></span>{% endif %}
     <header class="frame site-head console-head">
       <canvas class="title-life" width="1" height="1" aria-hidden="true"></canvas>
       <a class="wordmark" href="{% if isHome %}#top{% else %}{{ '/' | url }}{% endif %}"><span>{% for part in metadata.title.split('/') %}{% if not loop.first %}/<wbr>{% endif %}{{ part | escape }}{% endfor %}</span></a>
+      {% include 'console/palette.njk' %}
       {% if isHome %}<button type="button" class="life-generate" aria-label="Запустить новую колонию" aria-describedby="life-status" hidden><span class="cell-orbit" aria-hidden="true"></span></button>
       <output id="life-status"></output>{% endif %}
     </header>
     <main id="main-content" class="frame{% if not isHome %} reading{% endif %}" tabindex="-1">
       {{ content | safe }}
     </main>
-    {% if not isHome %}
-    <footer class="frame reading-footer">Последнее обновление <time>{{ revision.buildTime }}</time></footer>
-    {% endif %}
-    {% include 'console/palette.njk' %}
   </body>
 </html>

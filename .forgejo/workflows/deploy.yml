@@ -16,9 +16,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - name: Build site
-        run: ./bin/build
+      - name: Check JavaScript, test and build site
+        run: make ci
         env:
           PATH_PREFIX: ""
       - name: Publish release
-        run: ./bin/deploy
+        run: make deploy

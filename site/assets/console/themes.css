@@ -1,0 +1,98 @@
+[data-theme="ice"] {
+  --paper: #0b1421;
+  --ink: #e2edf7;
+  --muted: #a0b7cc;
+  --heading: #bde1ff;
+  --accent: #7bc6ff;
+  --rule: #36536e;
+  --mint: #92dce3;
+  --card-start: #233f5c70;
+  --card-end: #14253a57;
+  --caret-glow: #7bc6ff55;
+  --horizon-grid: #739cbd75;
+  --life-inside: #83a4bd;
+  --life-outside: #a397ff;
+  --life-contact: #f0d48b;
+  --tool-bg: #142335;
+}
+
+[data-theme="amber"] {
+  --paper: #19130c;
+  --ink: #f1e8d8;
+  --muted: #c4ae8c;
+  --heading: #f4d8a4;
+  --accent: #f5bc63;
+  --rule: #655038;
+  --mint: #efd190;
+  --card-start: #49341c70;
+  --card-end: #271d1257;
+  --caret-glow: #f5bc6355;
+  --horizon-grid: #ba8c5675;
+  --life-inside: #b4986e;
+  --life-outside: #83b9cb;
+  --life-contact: #ffa783;
+  --tool-bg: #2a2015;
+}
+
+[data-theme="amethyst"] {
+  --paper: #161120;
+  --ink: #eee8f6;
+  --muted: #bdadcd;
+  --heading: #dfcdf8;
+  --accent: #c1a0ff;
+  --rule: #584566;
+  --mint: #d3b6ea;
+  --card-start: #39284c70;
+  --card-end: #241a3057;
+  --caret-glow: #c1a0ff55;
+  --horizon-grid: #a086bb75;
+  --life-inside: #a18bb8;
+  --life-outside: #84c9dd;
+  --life-contact: #edacbd;
+  --tool-bg: #251c31;
+}
+
+[data-theme="coral"] {
+  --paper: #1b1013;
+  --ink: #f5e6e3;
+  --muted: #caada9;
+  --heading: #ffd1c2;
+  --accent: #ff9988;
+  --rule: #69474a;
+  --mint: #f4b7aa;
+  --card-start: #49282d70;
+  --card-end: #2d191d57;
+  --caret-glow: #ff998855;
+  --horizon-grid: #bd857f75;
+  --life-inside: #b98e89;
+  --life-outside: #91cad3;
+  --life-contact: #ffd18b;
+  --tool-bg: #2d1c20;
+}
+
+:root[data-theme]:not([data-theme="green"]) {
+  --wordmark: var(--heading);
+  --prompt-ink: var(--paper);
+  --command: var(--muted);
+  --portrait-ring: var(--life-inside);
+  --flight-far: var(--rule);
+  --flight-middle: var(--life-inside);
+  --flight-front: var(--mint);
+  --flight-near: var(--heading);
+  --flight-glint: var(--accent);
+  --card-divider: var(--rule);
+  --card-corner: var(--life-inside);
+  --card-hover-ink: var(--paper);
+  --tags: var(--muted);
+  --tag-prefix: var(--life-inside);
+  --demo-title: var(--ink);
+  --amber: var(--life-contact);
+  --profile-icon: var(--heading);
+  --contact-icon: var(--mint);
+  --contact-hover-ink: var(--paper);
+  --tool-field: var(--paper);
+  --tool-ink: var(--ink);
+  --tool-muted: var(--muted);
+  --tool-rule: var(--rule);
+  --tool-accent: var(--mint);
+}
