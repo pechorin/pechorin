@@ -13,8 +13,14 @@ jobs:
   deploy:
     if: forgejo.ref == 'refs/heads/master'
     runs-on: pechdev-site-deploy
+    container:
+      image: ghcr.io/catthehacker/ubuntu:act-24.04@sha256:b61957198ea993423a935a2014dae245f26deaa90cc60834baab074910e8a006
+      volumes:
+        - /opt/vorobey-cloud-msk-1/state/site:/srv/pechdev.ru:rw
     timeout-minutes: 20
     steps:
+      - name: Check release directory
+        run: test -d /srv/pechdev.ru/releases && test -w /srv/pechdev.ru/releases && test -w /srv/pechdev.ru
       - uses: actions/checkout@v5
       - name: Check JavaScript, test and build site
         run: make ci
